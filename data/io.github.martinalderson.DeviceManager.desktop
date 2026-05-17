@@ -1,0 +1,13 @@
+[Desktop Entry]
+Name=Device Manager
+GenericName=System Information
+Comment=Inspect your computer's hardware, drivers and firmware
+Exec=gnome-device-manager
+Icon=io.github.martinalderson.DeviceManager
+Terminal=false
+Type=Application
+Categories=System;HardwareSettings;Settings;GTK;
+Keywords=hardware;device;driver;firmware;system;profiler;diagnostics;
+StartupNotify=true
+StartupWMClass=io.github.martinalderson.DeviceManager
+X-Purism-FormFactor=Workstation;Mobile;

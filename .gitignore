@@ -1,0 +1,10 @@
+/target
+/.flatpak-builder
+/build-dir
+/repo
+/reference-big-hardware-info
+/dist
+**/*.rs.bk
+Cargo.lock.bak
+.direnv/
+.envrc.local

@@ -1,0 +1,60 @@
+# Flathub-style manifest. To build locally:
+#
+#   flatpak-builder --user --install --force-clean build-dir \
+#       build-aux/flatpak/io.github.martinalderson.DeviceManager.yml
+#
+# Cargo needs to fetch crates at build time. For local testing pass
+# `--share=network` to flatpak-builder. For Flathub submission, generate a
+# vendored source list with `flatpak-cargo-generator.py Cargo.lock` and add
+# it to the `sources` of the `gdm-app` module.
+
+id: io.github.martinalderson.DeviceManager
+runtime: org.gnome.Platform
+runtime-version: "47"
+sdk: org.gnome.Sdk
+sdk-extensions:
+  - org.freedesktop.Sdk.Extension.rust-stable
+command: gnome-device-manager
+
+finish-args:
+  # GUI plumbing
+  - --share=ipc
+  - --socket=fallback-x11
+  - --socket=wayland
+  - --device=dri
+
+  # Read-only access to the kernel sysfs tree and procfs for udev walks.
+  - --filesystem=/sys:ro
+  - --filesystem=/proc:ro
+  - --filesystem=/run/udev:ro
+
+  # All char/block devices for v4l2 cameras and DRM connectors.
+  - --device=all
+
+  # System DBus services the providers depend on.
+  - --system-talk-name=org.freedesktop.UPower
+  - --system-talk-name=org.freedesktop.UDisks2
+  - --system-talk-name=org.freedesktop.NetworkManager
+  - --system-talk-name=org.bluez
+  - --system-talk-name=org.freedesktop.fwupd
+
+build-options:
+  append-path: /usr/lib/sdk/rust-stable/bin
+  build-args:
+    - --share=network # remove for Flathub once cargo sources are vendored
+  env:
+    CARGO_HOME: /run/build/gdm-app/cargo
+
+modules:
+  - name: gdm-app
+    buildsystem: simple
+    build-commands:
+      - cargo --offline fetch --manifest-path Cargo.toml --verbose
+      - cargo --offline build --release --bin gnome-device-manager
+      - install -Dm755 target/release/gnome-device-manager /app/bin/gnome-device-manager
+      - install -Dm644 data/io.github.martinalderson.DeviceManager.desktop /app/share/applications/io.github.martinalderson.DeviceManager.desktop
+      - install -Dm644 data/io.github.martinalderson.DeviceManager.metainfo.xml /app/share/metainfo/io.github.martinalderson.DeviceManager.metainfo.xml
+      - install -Dm644 data/io.github.martinalderson.DeviceManager.svg /app/share/icons/hicolor/scalable/apps/io.github.martinalderson.DeviceManager.svg
+    sources:
+      - type: dir
+        path: ../..

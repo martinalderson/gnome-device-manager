@@ -1,0 +1,14 @@
+[package]
+name = "gdm-actions"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "Device-action extension point for future interactive mode. No-op today."
+
+[dependencies]
+async-trait.workspace = true
+thiserror.workspace = true
+gdm-data = { path = "../gdm-data" }

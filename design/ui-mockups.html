@@ -1,0 +1,1320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GNOME Device Manager — UI mockups</title>
+<style>
+  /* =========================================================
+     Page chrome (the article around the mockups)
+     ========================================================= */
+  :root {
+    --page-bg: #f3f3f3;
+    --page-text: #1d1d1f;
+    --page-muted: #6b6b70;
+    --page-accent: #3584e4;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --page-bg: #1c1c1c;
+      --page-text: #f5f5f7;
+      --page-muted: #a0a0a6;
+      --page-accent: #62a0ea;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--page-bg);
+    color: var(--page-text);
+    font-family: -apple-system, 'Inter', 'Cantarell', 'Segoe UI', system-ui, sans-serif;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  }
+  .page { max-width: 1320px; margin: 0 auto; padding: 56px 32px 96px; }
+  .page > header { margin-bottom: 48px; }
+  .eyebrow {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--page-accent);
+    background: rgba(53,132,228,0.12);
+    padding: 4px 10px;
+    border-radius: 999px;
+    margin-bottom: 16px;
+  }
+  .page h1 {
+    font-size: 38px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    margin: 0 0 12px;
+  }
+  .page > header p {
+    font-size: 18px;
+    color: var(--page-muted);
+    max-width: 760px;
+    margin: 0;
+  }
+  .section { margin-top: 64px; }
+  .section-heading {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+  .section-heading h2 {
+    font-size: 24px;
+    font-weight: 650;
+    letter-spacing: -0.015em;
+    margin: 0;
+  }
+  .section-heading .meta {
+    font-size: 13px;
+    color: var(--page-muted);
+  }
+  .section > p {
+    color: var(--page-muted);
+    max-width: 780px;
+    margin: 0 0 24px;
+    font-size: 15px;
+  }
+  .pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+  @media (max-width: 1100px) {
+    .pair { grid-template-columns: 1fr; }
+  }
+  .variant-label {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--page-muted);
+    margin: 0 0 10px 4px;
+  }
+
+  /* =========================================================
+     Adwaita window shell (shared)
+     ========================================================= */
+  .adw-window {
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow:
+      0 1px 0 rgba(0,0,0,0.06),
+      0 12px 32px rgba(0,0,0,0.18),
+      0 0 0 1px rgba(0,0,0,0.04);
+    font-family: -apple-system, 'Inter', 'Cantarell', 'Segoe UI', system-ui, sans-serif;
+    --row-radius: 9px;
+  }
+  /* Light theme variables (applied per .adw-window.light) */
+  .adw-window.light {
+    --win-bg: #fafafa;
+    --headerbar-bg: #ebebeb;
+    --headerbar-text: #1d1d1f;
+    --headerbar-border: rgba(0,0,0,0.10);
+    --sidebar-bg: #ebebeb;
+    --content-bg: #fafafa;
+    --card-bg: #ffffff;
+    --card-border: rgba(0,0,0,0.07);
+    --row-hover: rgba(0,0,0,0.05);
+    --row-selected-bg: rgba(53,132,228,0.15);
+    --row-selected-text: #1d1d1f;
+    --section-label: rgba(0,0,0,0.45);
+    --text: #1d1d1f;
+    --text-dim: rgba(0,0,0,0.55);
+    --text-mono: #1d1d1f;
+    --accent: #3584e4;
+    --accent-text: #ffffff;
+    --separator: rgba(0,0,0,0.08);
+    --button-bg: rgba(0,0,0,0.07);
+    --button-bg-hover: rgba(0,0,0,0.12);
+    --pill-success-bg: rgba(46,194,126,0.15);
+    --pill-success-text: #1e8f5b;
+    --pill-warning-bg: rgba(229,165,10,0.18);
+    --pill-warning-text: #a37500;
+    --chart-line: #3584e4;
+    --chart-fill: rgba(53,132,228,0.18);
+    color-scheme: light;
+  }
+  .adw-window.dark {
+    --win-bg: #242424;
+    --headerbar-bg: #303030;
+    --headerbar-text: #f5f5f7;
+    --headerbar-border: rgba(0,0,0,0.40);
+    --sidebar-bg: #303030;
+    --content-bg: #242424;
+    --card-bg: #303030;
+    --card-border: rgba(255,255,255,0.07);
+    --row-hover: rgba(255,255,255,0.06);
+    --row-selected-bg: rgba(98,160,234,0.22);
+    --row-selected-text: #f5f5f7;
+    --section-label: rgba(255,255,255,0.50);
+    --text: #f5f5f7;
+    --text-dim: rgba(255,255,255,0.62);
+    --text-mono: #f5f5f7;
+    --accent: #62a0ea;
+    --accent-text: #ffffff;
+    --separator: rgba(255,255,255,0.09);
+    --button-bg: rgba(255,255,255,0.10);
+    --button-bg-hover: rgba(255,255,255,0.16);
+    --pill-success-bg: rgba(46,194,126,0.22);
+    --pill-success-text: #57e389;
+    --pill-warning-bg: rgba(229,165,10,0.22);
+    --pill-warning-text: #f9b84a;
+    --chart-line: #62a0ea;
+    --chart-fill: rgba(98,160,234,0.22);
+    color-scheme: dark;
+  }
+
+  /* Header bar */
+  .adw-headerbar {
+    height: 46px;
+    background: var(--headerbar-bg);
+    color: var(--headerbar-text);
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    padding: 0 8px;
+    border-bottom: 1px solid var(--headerbar-border);
+    user-select: none;
+  }
+  .adw-headerbar .left,
+  .adw-headerbar .right {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .adw-headerbar .right { justify-content: flex-end; }
+  .adw-headerbar .title {
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: -0.005em;
+    text-align: center;
+  }
+  .traffic {
+    display: inline-flex;
+    gap: 8px;
+    margin-right: 8px;
+    margin-left: 4px;
+  }
+  .traffic span {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+  .traffic span:nth-child(1) { background: #ed6a5e; }
+  .traffic span:nth-child(2) { background: #f5bf4f; }
+  .traffic span:nth-child(3) { background: #61c554; }
+  .icon-button {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: transparent;
+    border: none;
+    color: inherit;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: default;
+    padding: 0;
+    transition: background 100ms ease;
+  }
+  .icon-button:hover { background: var(--button-bg); }
+  .icon-button svg { width: 16px; height: 16px; }
+  .icon-button.flat-pill {
+    width: auto;
+    padding: 0 12px;
+    height: 30px;
+    font-size: 13px;
+    font-weight: 600;
+    background: var(--button-bg);
+    gap: 6px;
+  }
+  .icon-button.flat-pill:hover { background: var(--button-bg-hover); }
+
+  /* Split layout: sidebar + content */
+  .adw-split {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    height: 620px;
+    background: var(--win-bg);
+  }
+  .adw-sidebar {
+    background: var(--sidebar-bg);
+    border-right: 1px solid var(--separator);
+    padding: 12px 8px;
+    overflow: auto;
+  }
+  .adw-sidebar .group { margin-top: 10px; }
+  .adw-sidebar .group:first-child { margin-top: 4px; }
+  .adw-sidebar .group-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--section-label);
+    padding: 8px 12px 6px;
+  }
+  .adw-sidebar .row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    height: 34px;
+    padding: 0 10px;
+    border-radius: var(--row-radius);
+    font-size: 14px;
+    color: var(--text);
+    cursor: default;
+    transition: background 80ms ease;
+  }
+  .adw-sidebar .row:hover { background: var(--row-hover); }
+  .adw-sidebar .row.selected {
+    background: var(--row-selected-bg);
+    color: var(--row-selected-text);
+    font-weight: 600;
+  }
+  .adw-sidebar .row svg {
+    width: 16px;
+    height: 16px;
+    color: var(--text-dim);
+    flex-shrink: 0;
+  }
+  .adw-sidebar .row.selected svg { color: var(--accent); }
+  .adw-sidebar .row .badge-count {
+    margin-left: auto;
+    background: var(--button-bg);
+    color: var(--text-dim);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 1px 7px;
+    border-radius: 999px;
+  }
+
+  /* Content area */
+  .adw-content {
+    background: var(--content-bg);
+    overflow: auto;
+    padding: 0;
+  }
+  .adw-prefs-page {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 28px 24px 40px;
+  }
+  .adw-prefs-page.wide { max-width: 880px; }
+  .adw-prefs-page .page-title {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.012em;
+    margin: 0 0 18px;
+  }
+  .adw-prefs-group {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 18px;
+  }
+  .adw-prefs-group-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-dim);
+    letter-spacing: 0.02em;
+    padding: 0 4px 8px;
+  }
+  .adw-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 16px;
+    border-top: 1px solid var(--separator);
+    min-height: 52px;
+  }
+  .adw-row:first-child { border-top: none; }
+  .adw-row .row-title {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+  }
+  .adw-row .row-sub {
+    font-size: 12.5px;
+    color: var(--text-dim);
+    margin-top: 1px;
+  }
+  .adw-row .row-text { flex: 1; min-width: 0; }
+  .adw-row .row-value {
+    font-size: 13.5px;
+    color: var(--text-dim);
+    font-family: 'JetBrains Mono', 'Fira Code', ui-monospace, monospace;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 60%;
+    text-align: right;
+  }
+  .adw-row .row-value.plain {
+    font-family: inherit;
+    font-weight: 500;
+    color: var(--text);
+  }
+  .adw-row .row-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: var(--button-bg);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .adw-row .row-icon svg {
+    width: 16px;
+    height: 16px;
+    color: var(--text-dim);
+  }
+  .adw-row.activatable:hover { background: var(--row-hover); }
+  .pill {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 999px;
+    letter-spacing: 0.02em;
+  }
+  .pill.success { background: var(--pill-success-bg); color: var(--pill-success-text); }
+  .pill.warning { background: var(--pill-warning-bg); color: var(--pill-warning-text); }
+
+  /* Banner for the machine-summary card */
+  .machine-banner {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 14px;
+    padding: 18px 20px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin-bottom: 18px;
+  }
+  .machine-banner .logo {
+    width: 52px;
+    height: 52px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--accent) 0%, #5e8ac4 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--accent-text);
+    flex-shrink: 0;
+  }
+  .machine-banner .logo svg { width: 26px; height: 26px; }
+  .machine-banner .name {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+    margin: 0;
+  }
+  .machine-banner .specs {
+    font-size: 13px;
+    color: var(--text-dim);
+    margin-top: 2px;
+  }
+
+  .highlight-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .highlight {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .highlight .h-top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .highlight .h-top svg { width: 14px; height: 14px; }
+  .highlight .h-value {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: -0.01em;
+  }
+  .highlight .h-sub {
+    font-size: 12.5px;
+    color: var(--text-dim);
+  }
+  .highlight .h-bar {
+    height: 5px;
+    background: var(--separator);
+    border-radius: 999px;
+    margin-top: 4px;
+    overflow: hidden;
+  }
+  .highlight .h-bar > span {
+    display: block;
+    height: 100%;
+    background: var(--accent);
+    border-radius: 999px;
+  }
+
+  /* USB master/detail */
+  .usb-shell {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    height: 100%;
+  }
+  .usb-master {
+    border-right: 1px solid var(--separator);
+    padding: 14px 10px;
+    background: var(--content-bg);
+    overflow: auto;
+  }
+  .usb-master .master-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-dim);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 4px 12px 10px;
+  }
+  .usb-master .device-row {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 10px 12px;
+    border-radius: 9px;
+    cursor: default;
+    transition: background 80ms ease;
+  }
+  .usb-master .device-row:hover { background: var(--row-hover); }
+  .usb-master .device-row.selected { background: var(--row-selected-bg); }
+  .usb-master .device-row svg { width: 18px; height: 18px; color: var(--text-dim); flex-shrink: 0; }
+  .usb-master .device-row.selected svg { color: var(--accent); }
+  .usb-master .device-row .d-name {
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--text);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .usb-master .device-row.selected .d-name { font-weight: 600; }
+  .usb-master .device-row .d-sub {
+    font-size: 11.5px;
+    color: var(--text-dim);
+    margin-top: 1px;
+  }
+  .usb-master .device-row .d-text { flex: 1; min-width: 0; }
+  .usb-detail { overflow: auto; }
+  .device-header {
+    padding: 28px 28px 18px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    border-bottom: 1px solid var(--separator);
+  }
+  .device-header .big-icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 14px;
+    background: var(--button-bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .device-header .big-icon svg { width: 28px; height: 28px; color: var(--accent); }
+  .device-header .d-title { font-size: 20px; font-weight: 700; color: var(--text); margin: 0; }
+  .device-header .d-meta { font-size: 13px; color: var(--text-dim); margin-top: 2px; }
+
+  /* Sensors */
+  .sensor-row {
+    display: grid;
+    grid-template-columns: 28px 1fr 80px 220px;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 16px;
+    border-top: 1px solid var(--separator);
+  }
+  .sensor-row:first-child { border-top: none; }
+  .sensor-row .s-icon { color: var(--text-dim); }
+  .sensor-row .s-icon svg { width: 16px; height: 16px; }
+  .sensor-row .s-name { font-size: 14px; font-weight: 500; color: var(--text); }
+  .sensor-row .s-sub { font-size: 12px; color: var(--text-dim); margin-top: 1px; }
+  .sensor-row .s-value {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    font-family: 'JetBrains Mono', 'Fira Code', ui-monospace, monospace;
+  }
+  .sensor-row .s-spark {
+    width: 220px;
+    height: 36px;
+  }
+  .sensor-row .s-spark svg { width: 100%; height: 100%; display: block; }
+
+  /* Footer of mockups section */
+  .notes {
+    margin-top: 56px;
+    background: rgba(0,0,0,0.03);
+    border: 1px solid rgba(0,0,0,0.06);
+    border-radius: 12px;
+    padding: 22px 24px;
+    font-size: 14px;
+    color: var(--page-muted);
+  }
+  @media (prefers-color-scheme: dark) {
+    .notes { background: rgba(255,255,255,0.03); border-color: rgba(255,255,255,0.06); }
+  }
+  .notes h3 {
+    margin: 0 0 10px;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--page-text);
+  }
+  .notes ul { margin: 0; padding-left: 20px; }
+  .notes li { margin: 6px 0; }
+  .notes code {
+    font-family: 'JetBrains Mono', 'Fira Code', ui-monospace, monospace;
+    font-size: 12.5px;
+    background: rgba(0,0,0,0.06);
+    padding: 1px 5px;
+    border-radius: 4px;
+  }
+  @media (prefers-color-scheme: dark) {
+    .notes code { background: rgba(255,255,255,0.08); }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+<header>
+  <span class="eyebrow">Design exploration · GNOME Device Manager</span>
+  <h1>UI mockups</h1>
+  <p>Three browser-rendered mockups in HTML/CSS, styled to look like a real GTK4 + libadwaita app. Each shell uses Adwaita-ish proportions (46px header bar, 12px corner radius, 280px sidebar, the libadwaita accent blue at <code style="font-family:inherit">#3584e4</code> light / <code style="font-family:inherit">#62a0ea</code> dark). Read these to judge proportions, grouping, and density before we commit to the real Rust implementation.</p>
+</header>
+
+<!-- ============================================================
+     Mockup 1 — Overview (light + dark side by side)
+     ============================================================ -->
+<section class="section">
+  <div class="section-heading">
+    <h2>1 · Overview</h2>
+    <span class="meta">Landing page · system summary + highlight cards</span>
+  </div>
+  <p>The first thing you see when you open the app. One identity card (model, OS, headline specs), then four highlight cards covering the things you usually open a profiler to check: battery, CPU temp/clock, free storage, network status. Sidebar is grouped into four sections.</p>
+
+  <div class="pair">
+
+    <div>
+      <div class="variant-label">Light</div>
+      <div class="adw-window light">
+        <div class="adw-headerbar">
+          <div class="left">
+            <div class="traffic"><span></span><span></span><span></span></div>
+            <button class="icon-button" title="Menu" aria-label="Menu">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 4h12M2 8h12M2 12h12"/></svg>
+            </button>
+          </div>
+          <div class="title">Device Manager</div>
+          <div class="right">
+            <button class="icon-button flat-pill">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9"/><path d="M13.5 3v3h-3"/></svg>
+              Refresh
+            </button>
+          </div>
+        </div>
+        <div class="adw-split">
+          <!-- Sidebar -->
+          <aside class="adw-sidebar">
+            <div class="group">
+              <div class="group-label">Hardware</div>
+              <div class="row selected">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2.5" y="3.5" width="11" height="8" rx="1.2"/><path d="M5 13.5h6M8 11.5v2" stroke-linecap="round"/></svg>
+                Overview
+              </div>
+              <div class="row">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="3" width="10" height="10" rx="1.2"/><rect x="6" y="6" width="4" height="4" rx="0.6"/><path d="M5 1v2M8 1v2M11 1v2M5 13v2M8 13v2M11 13v2M1 5h2M1 8h2M1 11h2M13 5h2M13 8h2M13 11h2" stroke-linecap="round"/></svg>
+                CPU
+              </div>
+              <div class="row">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2.5" y="4" width="11" height="8" rx="1"/><path d="M5 4v8M8 4v8M11 4v8" stroke-linecap="round"/></svg>
+                Memory
+              </div>
+              <div class="row">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2" y="3" width="12" height="8" rx="1.2"/><path d="M5 13h6M8 11v2" stroke-linecap="round"/></svg>
+                GPU
+              </div>
+              <div class="row">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2" y="3" width="12" height="9" rx="1.2"/><path d="M2 9h12" /></svg>
+                Displays
+                <span class="badge-count">2</span>
+              </div>
+              <div class="row">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2.5" y="4" width="11" height="8" rx="1"/><circle cx="8" cy="8" r="1.5"/></svg>
+                Storage
+                <span class="badge-count">3</span>
+              </div>
+            </div>
+            <div class="group">
+              <div class="group-label">Connectivity</div>
+              <div class="row">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M8 13V5"/><path d="M5 5h6l-3-3-3 3z" fill="currentColor" stroke="none"/><circle cx="6.5" cy="13" r="0.8"/><circle cx="9.5" cy="13" r="0.8"/></svg>
+                USB
+                <span class="badge-count">5</span>
+              </div>
+              <div class="row">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2" y="6" width="12" height="6" rx="0.8"/><path d="M4 6V3h8v3" /></svg>
+                PCI
+              </div>
+              <div class="row">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M8 12.5a1 1 0 1 0 0-2 1 1 0 0 0 0 2zM3 7.5C4.5 6 6.2 5 8 5s3.5 1 5 2.5M5.5 9.5C6.2 8.9 7.1 8.5 8 8.5s1.8 0.4 2.5 1" stroke-linecap="round"/></svg>
+                Network
+              </div>
+              <div class="row">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M5.5 4.5L10.5 11l-2.5 2V3l2.5 2-5 6.5"/></svg>
+                Bluetooth
+              </div>
+              <div class="row">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4 11V7l3-3h2v8H7l-3-3z" stroke-linejoin="round"/><path d="M11.5 5.5c1 .8 1 4.2 0 5M13 4c1.5 1.3 1.5 5.7 0 7" stroke-linecap="round"/></svg>
+                Audio
+              </div>
+            </div>
+            <div class="group">
+              <div class="group-label">Power &amp; Health</div>
+              <div class="row">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2" y="5" width="11" height="6" rx="1"/><rect x="13.5" y="7" width="1.5" height="2" rx="0.4" fill="currentColor"/><rect x="3.5" y="6.5" width="7" height="3" rx="0.4" fill="currentColor" stroke="none"/></svg>
+                Battery
+              </div>
+              <div class="row">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M8 14V3M8 3a2 2 0 1 1 0 4 2 2 0 0 1 0-4z"/><path d="M5.5 14h5" stroke-linecap="round"/></svg>
+                Sensors
+              </div>
+            </div>
+            <div class="group">
+              <div class="group-label">Peripherals</div>
+              <div class="row">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2.5" y="3.5" width="11" height="7" rx="1"/><circle cx="8" cy="7" r="2"/></svg>
+                Webcams
+              </div>
+              <div class="row">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="6" width="10" height="5" rx="1"/><path d="M5 6V3h6v3M5 11v2h6v-2"/></svg>
+                Printers
+              </div>
+            </div>
+          </aside>
+          <!-- Content -->
+          <main class="adw-content">
+            <div class="adw-prefs-page">
+              <h1 class="page-title">Overview</h1>
+              <div class="machine-banner">
+                <div class="logo">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M10 16v4M14 16v4"/></svg>
+                </div>
+                <div>
+                  <div class="name">ThinkPad T14 Gen 4</div>
+                  <div class="specs">Fedora 41 · AMD Ryzen 7 PRO 7840U · 32 GiB · 1 TB NVMe</div>
+                </div>
+              </div>
+
+              <div class="highlight-grid">
+                <div class="highlight">
+                  <div class="h-top">
+                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2" y="5" width="11" height="6" rx="1"/><rect x="13.5" y="7" width="1.5" height="2" rx="0.4" fill="currentColor"/></svg>
+                    Battery
+                  </div>
+                  <div class="h-value">87%</div>
+                  <div class="h-sub">Discharging · 4h 12m left</div>
+                  <div class="h-bar"><span style="width: 87%; background: #2ec27e"></span></div>
+                </div>
+                <div class="highlight">
+                  <div class="h-top">
+                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="3" width="10" height="10" rx="1"/><rect x="6" y="6" width="4" height="4"/></svg>
+                    CPU
+                  </div>
+                  <div class="h-value">43 °C</div>
+                  <div class="h-sub">1.4 GHz idle · 8 cores / 16 threads</div>
+                </div>
+                <div class="highlight">
+                  <div class="h-top">
+                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2.5" y="4" width="11" height="8" rx="1"/><circle cx="8" cy="8" r="1.5"/></svg>
+                    Storage
+                  </div>
+                  <div class="h-value">412 GiB free</div>
+                  <div class="h-sub">of 1 TB · Samsung 990 PRO</div>
+                  <div class="h-bar"><span style="width: 58%"></span></div>
+                </div>
+                <div class="highlight">
+                  <div class="h-top">
+                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M8 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2zM3 7.5C4.5 6 6.2 5 8 5s3.5 1 5 2.5"/></svg>
+                    Network
+                  </div>
+                  <div class="h-value">Ethernet</div>
+                  <div class="h-sub">1 Gb/s · 192.168.1.42</div>
+                </div>
+              </div>
+            </div>
+          </main>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="variant-label">Dark</div>
+      <div class="adw-window dark">
+        <div class="adw-headerbar">
+          <div class="left">
+            <div class="traffic"><span></span><span></span><span></span></div>
+            <button class="icon-button" title="Menu" aria-label="Menu">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 4h12M2 8h12M2 12h12"/></svg>
+            </button>
+          </div>
+          <div class="title">Device Manager</div>
+          <div class="right">
+            <button class="icon-button flat-pill">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9"/><path d="M13.5 3v3h-3"/></svg>
+              Refresh
+            </button>
+          </div>
+        </div>
+        <div class="adw-split">
+          <aside class="adw-sidebar">
+            <div class="group">
+              <div class="group-label">Hardware</div>
+              <div class="row selected">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2.5" y="3.5" width="11" height="8" rx="1.2"/><path d="M5 13.5h6M8 11.5v2" stroke-linecap="round"/></svg>
+                Overview
+              </div>
+              <div class="row">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="3" width="10" height="10" rx="1.2"/><rect x="6" y="6" width="4" height="4" rx="0.6"/><path d="M5 1v2M8 1v2M11 1v2M5 13v2M8 13v2M11 13v2M1 5h2M1 8h2M1 11h2M13 5h2M13 8h2M13 11h2" stroke-linecap="round"/></svg>
+                CPU
+              </div>
+              <div class="row">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2.5" y="4" width="11" height="8" rx="1"/><path d="M5 4v8M8 4v8M11 4v8" stroke-linecap="round"/></svg>
+                Memory
+              </div>
+              <div class="row">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2" y="3" width="12" height="8" rx="1.2"/><path d="M5 13h6M8 11v2" stroke-linecap="round"/></svg>
+                GPU
+              </div>
+              <div class="row">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2" y="3" width="12" height="9" rx="1.2"/><path d="M2 9h12" /></svg>
+                Displays
+                <span class="badge-count">2</span>
+              </div>
+              <div class="row">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2.5" y="4" width="11" height="8" rx="1"/><circle cx="8" cy="8" r="1.5"/></svg>
+                Storage
+                <span class="badge-count">3</span>
+              </div>
+            </div>
+            <div class="group">
+              <div class="group-label">Connectivity</div>
+              <div class="row">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M8 13V5"/><path d="M5 5h6l-3-3-3 3z" fill="currentColor" stroke="none"/><circle cx="6.5" cy="13" r="0.8"/><circle cx="9.5" cy="13" r="0.8"/></svg>
+                USB
+                <span class="badge-count">5</span>
+              </div>
+              <div class="row">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2" y="6" width="12" height="6" rx="0.8"/><path d="M4 6V3h8v3" /></svg>
+                PCI
+              </div>
+              <div class="row">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M8 12.5a1 1 0 1 0 0-2 1 1 0 0 0 0 2zM3 7.5C4.5 6 6.2 5 8 5s3.5 1 5 2.5M5.5 9.5C6.2 8.9 7.1 8.5 8 8.5s1.8 0.4 2.5 1" stroke-linecap="round"/></svg>
+                Network
+              </div>
+              <div class="row">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M5.5 4.5L10.5 11l-2.5 2V3l2.5 2-5 6.5"/></svg>
+                Bluetooth
+              </div>
+              <div class="row">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4 11V7l3-3h2v8H7l-3-3z" stroke-linejoin="round"/><path d="M11.5 5.5c1 .8 1 4.2 0 5M13 4c1.5 1.3 1.5 5.7 0 7" stroke-linecap="round"/></svg>
+                Audio
+              </div>
+            </div>
+            <div class="group">
+              <div class="group-label">Power &amp; Health</div>
+              <div class="row">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2" y="5" width="11" height="6" rx="1"/><rect x="13.5" y="7" width="1.5" height="2" rx="0.4" fill="currentColor"/><rect x="3.5" y="6.5" width="7" height="3" rx="0.4" fill="currentColor" stroke="none"/></svg>
+                Battery
+              </div>
+              <div class="row">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M8 14V3M8 3a2 2 0 1 1 0 4 2 2 0 0 1 0-4z"/><path d="M5.5 14h5" stroke-linecap="round"/></svg>
+                Sensors
+              </div>
+            </div>
+            <div class="group">
+              <div class="group-label">Peripherals</div>
+              <div class="row">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2.5" y="3.5" width="11" height="7" rx="1"/><circle cx="8" cy="7" r="2"/></svg>
+                Webcams
+              </div>
+              <div class="row">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="6" width="10" height="5" rx="1"/><path d="M5 6V3h6v3M5 11v2h6v-2"/></svg>
+                Printers
+              </div>
+            </div>
+          </aside>
+          <main class="adw-content">
+            <div class="adw-prefs-page">
+              <h1 class="page-title">Overview</h1>
+              <div class="machine-banner">
+                <div class="logo">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M10 16v4M14 16v4"/></svg>
+                </div>
+                <div>
+                  <div class="name">ThinkPad T14 Gen 4</div>
+                  <div class="specs">Fedora 41 · AMD Ryzen 7 PRO 7840U · 32 GiB · 1 TB NVMe</div>
+                </div>
+              </div>
+
+              <div class="highlight-grid">
+                <div class="highlight">
+                  <div class="h-top">
+                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2" y="5" width="11" height="6" rx="1"/><rect x="13.5" y="7" width="1.5" height="2" rx="0.4" fill="currentColor"/></svg>
+                    Battery
+                  </div>
+                  <div class="h-value">87%</div>
+                  <div class="h-sub">Discharging · 4h 12m left</div>
+                  <div class="h-bar"><span style="width: 87%; background: #57e389"></span></div>
+                </div>
+                <div class="highlight">
+                  <div class="h-top">
+                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="3" width="10" height="10" rx="1"/><rect x="6" y="6" width="4" height="4"/></svg>
+                    CPU
+                  </div>
+                  <div class="h-value">43 °C</div>
+                  <div class="h-sub">1.4 GHz idle · 8 cores / 16 threads</div>
+                </div>
+                <div class="highlight">
+                  <div class="h-top">
+                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2.5" y="4" width="11" height="8" rx="1"/><circle cx="8" cy="8" r="1.5"/></svg>
+                    Storage
+                  </div>
+                  <div class="h-value">412 GiB free</div>
+                  <div class="h-sub">of 1 TB · Samsung 990 PRO</div>
+                  <div class="h-bar"><span style="width: 58%"></span></div>
+                </div>
+                <div class="highlight">
+                  <div class="h-top">
+                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M8 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2zM3 7.5C4.5 6 6.2 5 8 5s3.5 1 5 2.5"/></svg>
+                    Network
+                  </div>
+                  <div class="h-value">Ethernet</div>
+                  <div class="h-sub">1 Gb/s · 192.168.1.42</div>
+                </div>
+              </div>
+            </div>
+          </main>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     Mockup 2 — USB (nested master/detail), light
+     ============================================================ -->
+<section class="section">
+  <div class="section-heading">
+    <h2>2 · USB</h2>
+    <span class="meta">Nested master / detail · device list → identity, driver, connection</span>
+  </div>
+  <p>Domains with many discrete items (USB, PCI, Storage, Displays) use a second-level master/detail split inside the content area. The selected device's detail panel uses the standard <em>AdwPreferencesGroup</em> pattern — exactly the look users already know from GNOME Settings — and the <strong>Driver</strong> group is the differentiator: the kernel module bound to this device, when, and the raw MODALIAS for support tickets.</p>
+
+  <div class="variant-label">Light</div>
+  <div class="adw-window light">
+    <div class="adw-headerbar">
+      <div class="left">
+        <div class="traffic"><span></span><span></span><span></span></div>
+        <button class="icon-button"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 4h12M2 8h12M2 12h12"/></svg></button>
+      </div>
+      <div class="title">Device Manager</div>
+      <div class="right">
+        <button class="icon-button flat-pill">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9"/><path d="M13.5 3v3h-3"/></svg>
+          Refresh
+        </button>
+      </div>
+    </div>
+    <div class="adw-split">
+      <aside class="adw-sidebar">
+        <div class="group">
+          <div class="group-label">Hardware</div>
+          <div class="row">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2.5" y="3.5" width="11" height="8" rx="1.2"/><path d="M5 13.5h6M8 11.5v2" stroke-linecap="round"/></svg>
+            Overview
+          </div>
+          <div class="row">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="3" width="10" height="10" rx="1.2"/><rect x="6" y="6" width="4" height="4" rx="0.6"/></svg>
+            CPU
+          </div>
+          <div class="row">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2.5" y="4" width="11" height="8" rx="1"/><path d="M5 4v8M8 4v8M11 4v8" stroke-linecap="round"/></svg>
+            Memory
+          </div>
+          <div class="row">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2" y="3" width="12" height="8" rx="1.2"/></svg>
+            GPU
+          </div>
+          <div class="row">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2" y="3" width="12" height="9" rx="1.2"/><path d="M2 9h12"/></svg>
+            Displays
+            <span class="badge-count">2</span>
+          </div>
+          <div class="row">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2.5" y="4" width="11" height="8" rx="1"/><circle cx="8" cy="8" r="1.5"/></svg>
+            Storage
+            <span class="badge-count">3</span>
+          </div>
+        </div>
+        <div class="group">
+          <div class="group-label">Connectivity</div>
+          <div class="row selected">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M8 13V5"/><path d="M5 5h6l-3-3-3 3z" fill="currentColor" stroke="none"/><circle cx="6.5" cy="13" r="0.8"/><circle cx="9.5" cy="13" r="0.8"/></svg>
+            USB
+            <span class="badge-count">5</span>
+          </div>
+          <div class="row">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2" y="6" width="12" height="6" rx="0.8"/><path d="M4 6V3h8v3"/></svg>
+            PCI
+          </div>
+          <div class="row">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="12" r="0.8"/><path d="M3 7.5C4.5 6 6.2 5 8 5s3.5 1 5 2.5" stroke-linecap="round"/></svg>
+            Network
+          </div>
+          <div class="row">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M5.5 4.5L10.5 11l-2.5 2V3l2.5 2-5 6.5"/></svg>
+            Bluetooth
+          </div>
+          <div class="row">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4 11V7l3-3h2v8H7l-3-3z" stroke-linejoin="round"/></svg>
+            Audio
+          </div>
+        </div>
+        <div class="group">
+          <div class="group-label">Power &amp; Health</div>
+          <div class="row">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2" y="5" width="11" height="6" rx="1"/><rect x="13.5" y="7" width="1.5" height="2" rx="0.4" fill="currentColor"/></svg>
+            Battery
+          </div>
+          <div class="row">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M8 14V3M8 3a2 2 0 1 1 0 4 2 2 0 0 1 0-4z"/></svg>
+            Sensors
+          </div>
+        </div>
+        <div class="group">
+          <div class="group-label">Peripherals</div>
+          <div class="row">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2.5" y="3.5" width="11" height="7" rx="1"/><circle cx="8" cy="7" r="2"/></svg>
+            Webcams
+          </div>
+          <div class="row">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="6" width="10" height="5" rx="1"/><path d="M5 6V3h6v3"/></svg>
+            Printers
+          </div>
+        </div>
+      </aside>
+
+      <main class="adw-content">
+        <div class="usb-shell">
+          <div class="usb-master">
+            <div class="master-title">USB · 5 devices</div>
+            <div class="device-row selected">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="6" r="3"/><path d="M5 13c0-1.5 1.3-3 3-3s3 1.5 3 3"/></svg>
+              <div class="d-text">
+                <div class="d-name">Logitech MX Master 3</div>
+                <div class="d-sub">Bus 001 · Device 014</div>
+              </div>
+            </div>
+            <div class="device-row">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="4" y="3" width="8" height="10" rx="1.2"/><circle cx="8" cy="8" r="1.2"/></svg>
+              <div class="d-text">
+                <div class="d-name">Yubico YubiKey 5 NFC</div>
+                <div class="d-sub">Bus 003 · Device 002</div>
+              </div>
+            </div>
+            <div class="device-row">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2.5" y="4" width="11" height="7" rx="1"/><circle cx="8" cy="7.5" r="2"/></svg>
+              <div class="d-text">
+                <div class="d-name">Realtek HD Webcam</div>
+                <div class="d-sub">Bus 002 · Device 005 · internal</div>
+              </div>
+            </div>
+            <div class="device-row">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="5" width="10" height="6" rx="1"/><circle cx="6" cy="8" r="0.8"/><circle cx="10" cy="8" r="0.8"/></svg>
+              <div class="d-text">
+                <div class="d-name">Linux Foundation 3.0 root hub</div>
+                <div class="d-sub">Bus 002</div>
+              </div>
+            </div>
+            <div class="device-row">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="5" width="10" height="6" rx="1"/><circle cx="6" cy="8" r="0.8"/><circle cx="10" cy="8" r="0.8"/></svg>
+              <div class="d-text">
+                <div class="d-name">Linux Foundation 2.0 root hub</div>
+                <div class="d-sub">Bus 001</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="usb-detail">
+            <div class="device-header">
+              <div class="big-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21c0-3 1.5-5 3-5s3 2 3 5"/><circle cx="12" cy="9" r="4.5"/><path d="M12 4.5V3"/></svg>
+              </div>
+              <div>
+                <h2 class="d-title">Logitech MX Master 3</h2>
+                <div class="d-meta">Bus 001 · Device 014 · Connected since 09:42</div>
+              </div>
+            </div>
+
+            <div class="adw-prefs-page wide">
+
+              <div class="adw-prefs-group-title">Identity</div>
+              <div class="adw-prefs-group">
+                <div class="adw-row">
+                  <div class="row-text"><div class="row-title">Vendor</div></div>
+                  <div class="row-value">046d · Logitech, Inc.</div>
+                </div>
+                <div class="adw-row">
+                  <div class="row-text"><div class="row-title">Product</div></div>
+                  <div class="row-value">4082</div>
+                </div>
+                <div class="adw-row">
+                  <div class="row-text"><div class="row-title">Serial</div></div>
+                  <div class="row-value">2086‑DE‑F8‑A1‑3C</div>
+                </div>
+                <div class="adw-row">
+                  <div class="row-text"><div class="row-title">Class</div><div class="row-sub">HID — Human Interface Device</div></div>
+                  <div class="row-value">03h / 00h / 00h</div>
+                </div>
+              </div>
+
+              <div class="adw-prefs-group-title">Driver</div>
+              <div class="adw-prefs-group">
+                <div class="adw-row">
+                  <div class="row-text"><div class="row-title">Kernel module</div><div class="row-sub">Provided by upstream kernel</div></div>
+                  <div class="row-value plain">usbhid</div>
+                </div>
+                <div class="adw-row">
+                  <div class="row-text"><div class="row-title">Bound since</div></div>
+                  <div class="row-value plain">Boot · 09:42</div>
+                </div>
+                <div class="adw-row">
+                  <div class="row-text"><div class="row-title">Firmware</div></div>
+                  <div class="row-value plain">12.20 · <span class="pill success">Up to date</span></div>
+                </div>
+                <div class="adw-row">
+                  <div class="row-text"><div class="row-title">MODALIAS</div></div>
+                  <div class="row-value">usb:v046Dp4082d…</div>
+                </div>
+              </div>
+
+              <div class="adw-prefs-group-title">Connection</div>
+              <div class="adw-prefs-group">
+                <div class="adw-row">
+                  <div class="row-text"><div class="row-title">Speed</div></div>
+                  <div class="row-value plain">480 Mb/s · High</div>
+                </div>
+                <div class="adw-row">
+                  <div class="row-text"><div class="row-title">Power draw</div></div>
+                  <div class="row-value plain">100 mA</div>
+                </div>
+                <div class="adw-row">
+                  <div class="row-text"><div class="row-title">Self-powered</div></div>
+                  <div class="row-value plain">No</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     Mockup 3 — Sensors (dark, live)
+     ============================================================ -->
+<section class="section">
+  <div class="section-heading">
+    <h2>3 · Sensors</h2>
+    <span class="meta">Live view · sparklines over 60 seconds</span>
+  </div>
+  <p>The first page where data updates in real time. Each row pairs the current numeric reading with a 60-second sparkline, so you can spot trends without leaving the page. Same shell, same row spacing — the only new visual element is the sparkline.</p>
+
+  <div class="variant-label">Dark</div>
+  <div class="adw-window dark">
+    <div class="adw-headerbar">
+      <div class="left">
+        <div class="traffic"><span></span><span></span><span></span></div>
+        <button class="icon-button"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 4h12M2 8h12M2 12h12"/></svg></button>
+      </div>
+      <div class="title">Device Manager</div>
+      <div class="right">
+        <button class="icon-button" title="Pause"><svg viewBox="0 0 16 16" fill="currentColor"><rect x="4.5" y="3.5" width="2.5" height="9" rx="0.5"/><rect x="9" y="3.5" width="2.5" height="9" rx="0.5"/></svg></button>
+        <button class="icon-button flat-pill">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9"/><path d="M13.5 3v3h-3"/></svg>
+          Refresh
+        </button>
+      </div>
+    </div>
+    <div class="adw-split">
+      <aside class="adw-sidebar">
+        <div class="group">
+          <div class="group-label">Hardware</div>
+          <div class="row"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2.5" y="3.5" width="11" height="8" rx="1.2"/></svg>Overview</div>
+          <div class="row"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="3" width="10" height="10" rx="1.2"/><rect x="6" y="6" width="4" height="4"/></svg>CPU</div>
+          <div class="row"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2.5" y="4" width="11" height="8" rx="1"/></svg>Memory</div>
+          <div class="row"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2" y="3" width="12" height="8" rx="1.2"/></svg>GPU</div>
+          <div class="row"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2" y="3" width="12" height="9" rx="1.2"/></svg>Displays<span class="badge-count">2</span></div>
+          <div class="row"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2.5" y="4" width="11" height="8" rx="1"/><circle cx="8" cy="8" r="1.5"/></svg>Storage<span class="badge-count">3</span></div>
+        </div>
+        <div class="group">
+          <div class="group-label">Connectivity</div>
+          <div class="row"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M8 13V5"/></svg>USB<span class="badge-count">5</span></div>
+          <div class="row"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2" y="6" width="12" height="6" rx="0.8"/></svg>PCI</div>
+          <div class="row"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="12" r="0.8"/><path d="M3 7.5C4.5 6 6.2 5 8 5s3.5 1 5 2.5"/></svg>Network</div>
+          <div class="row"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M5.5 4.5L10.5 11l-2.5 2V3l2.5 2-5 6.5"/></svg>Bluetooth</div>
+          <div class="row"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4 11V7l3-3h2v8H7l-3-3z"/></svg>Audio</div>
+        </div>
+        <div class="group">
+          <div class="group-label">Power &amp; Health</div>
+          <div class="row"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2" y="5" width="11" height="6" rx="1"/></svg>Battery</div>
+          <div class="row selected"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M8 14V3M8 3a2 2 0 1 1 0 4 2 2 0 0 1 0-4z"/></svg>Sensors</div>
+        </div>
+        <div class="group">
+          <div class="group-label">Peripherals</div>
+          <div class="row"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2.5" y="3.5" width="11" height="7" rx="1"/><circle cx="8" cy="7" r="2"/></svg>Webcams</div>
+          <div class="row"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="6" width="10" height="5" rx="1"/></svg>Printers</div>
+        </div>
+      </aside>
+
+      <main class="adw-content">
+        <div class="adw-prefs-page wide">
+          <h1 class="page-title">Sensors</h1>
+
+          <div class="adw-prefs-group-title">Thermals · k10temp + acpitz</div>
+          <div class="adw-prefs-group">
+            <div class="sensor-row">
+              <div class="s-icon"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M8 14V3M8 3a2 2 0 1 1 0 4 2 2 0 0 1 0-4z"/></svg></div>
+              <div><div class="s-name">CPU Package</div><div class="s-sub">k10temp · Tctl</div></div>
+              <div class="s-value">43.2 °C</div>
+              <div class="s-spark">
+                <svg viewBox="0 0 220 36" preserveAspectRatio="none">
+                  <path d="M0,24 L10,22 L20,25 L30,21 L40,18 L50,20 L60,17 L70,15 L80,18 L90,14 L100,12 L110,15 L120,11 L130,13 L140,10 L150,12 L160,8 L170,11 L180,9 L190,12 L200,10 L210,13 L220,11 L220,36 L0,36 Z" fill="var(--chart-fill)"/>
+                  <path d="M0,24 L10,22 L20,25 L30,21 L40,18 L50,20 L60,17 L70,15 L80,18 L90,14 L100,12 L110,15 L120,11 L130,13 L140,10 L150,12 L160,8 L170,11 L180,9 L190,12 L200,10 L210,13 L220,11" fill="none" stroke="var(--chart-line)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+            </div>
+            <div class="sensor-row">
+              <div class="s-icon"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M8 14V3M8 3a2 2 0 1 1 0 4 2 2 0 0 1 0-4z"/></svg></div>
+              <div><div class="s-name">CPU Core 0</div><div class="s-sub">k10temp · Tdie</div></div>
+              <div class="s-value">42.0 °C</div>
+              <div class="s-spark">
+                <svg viewBox="0 0 220 36" preserveAspectRatio="none">
+                  <path d="M0,26 L20,24 L40,22 L60,20 L80,21 L100,18 L120,16 L140,17 L160,15 L180,13 L200,15 L220,14 L220,36 L0,36 Z" fill="var(--chart-fill)"/>
+                  <path d="M0,26 L20,24 L40,22 L60,20 L80,21 L100,18 L120,16 L140,17 L160,15 L180,13 L200,15 L220,14" fill="none" stroke="var(--chart-line)" stroke-width="1.6" stroke-linejoin="round"/>
+                </svg>
+              </div>
+            </div>
+            <div class="sensor-row">
+              <div class="s-icon"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2.5" y="4" width="11" height="8" rx="1"/><circle cx="8" cy="8" r="1.5"/></svg></div>
+              <div><div class="s-name">NVMe Composite</div><div class="s-sub">nvme-pci · Samsung 990 PRO</div></div>
+              <div class="s-value">38.5 °C</div>
+              <div class="s-spark">
+                <svg viewBox="0 0 220 36" preserveAspectRatio="none">
+                  <path d="M0,18 L20,19 L40,17 L60,18 L80,19 L100,17 L120,16 L140,17 L160,18 L180,19 L200,18 L220,17 L220,36 L0,36 Z" fill="var(--chart-fill)"/>
+                  <path d="M0,18 L20,19 L40,17 L60,18 L80,19 L100,17 L120,16 L140,17 L160,18 L180,19 L200,18 L220,17" fill="none" stroke="var(--chart-line)" stroke-width="1.6" stroke-linejoin="round"/>
+                </svg>
+              </div>
+            </div>
+            <div class="sensor-row">
+              <div class="s-icon"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2" y="5" width="11" height="6" rx="1"/></svg></div>
+              <div><div class="s-name">Battery</div><div class="s-sub">BAT0</div></div>
+              <div class="s-value">32.0 °C</div>
+              <div class="s-spark">
+                <svg viewBox="0 0 220 36" preserveAspectRatio="none">
+                  <path d="M0,28 L20,28 L40,27 L60,28 L80,27 L100,26 L120,27 L140,27 L160,26 L180,26 L200,25 L220,26 L220,36 L0,36 Z" fill="var(--chart-fill)"/>
+                  <path d="M0,28 L20,28 L40,27 L60,28 L80,27 L100,26 L120,27 L140,27 L160,26 L180,26 L200,25 L220,26" fill="none" stroke="var(--chart-line)" stroke-width="1.6" stroke-linejoin="round"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <div class="adw-prefs-group-title">Fans · acpi</div>
+          <div class="adw-prefs-group">
+            <div class="sensor-row">
+              <div class="s-icon"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="8" r="5"/><path d="M8 3v5M8 8l4 3M8 8l-4 3" stroke-linecap="round"/></svg></div>
+              <div><div class="s-name">Fan 1</div><div class="s-sub">thinkpad_acpi</div></div>
+              <div class="s-value">2210 RPM</div>
+              <div class="s-spark">
+                <svg viewBox="0 0 220 36" preserveAspectRatio="none">
+                  <path d="M0,30 L20,28 L40,25 L60,20 L80,17 L100,14 L120,13 L140,15 L160,18 L180,16 L200,14 L220,13 L220,36 L0,36 Z" fill="var(--chart-fill)"/>
+                  <path d="M0,30 L20,28 L40,25 L60,20 L80,17 L100,14 L120,13 L140,15 L160,18 L180,16 L200,14 L220,13" fill="none" stroke="var(--chart-line)" stroke-width="1.6" stroke-linejoin="round"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <div class="adw-prefs-group-title">Voltage · acpi</div>
+          <div class="adw-prefs-group">
+            <div class="sensor-row">
+              <div class="s-icon"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M5.5 4.5L10.5 11l-2.5 2V3l2.5 2-5 6.5"/></svg></div>
+              <div><div class="s-name">VBAT</div><div class="s-sub">battery cell voltage</div></div>
+              <div class="s-value">12.41 V</div>
+              <div class="s-spark">
+                <svg viewBox="0 0 220 36" preserveAspectRatio="none">
+                  <path d="M0,12 L20,12 L40,13 L60,13 L80,14 L100,14 L120,15 L140,15 L160,16 L180,16 L200,17 L220,17 L220,36 L0,36 Z" fill="var(--chart-fill)"/>
+                  <path d="M0,12 L20,12 L40,13 L60,13 L80,14 L100,14 L120,15 L140,15 L160,16 L180,16 L200,17 L220,17" fill="none" stroke="var(--chart-line)" stroke-width="1.6" stroke-linejoin="round"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </main>
+    </div>
+  </div>
+</section>
+
+<div class="notes">
+  <h3>Design notes worth talking about</h3>
+  <ul>
+    <li><strong>Sidebar grouping (4 sections).</strong> Hardware · Connectivity · Power &amp; Health · Peripherals. macOS uses 3 (Hardware/Network/Software); we have no Software, so split Hardware into the 4 functional groups above. Open question: should <em>USB</em> and <em>PCI</em> sit under Connectivity or Hardware? Currently under Connectivity.</li>
+    <li><strong>Master/detail inside content.</strong> Domains with many discrete devices (USB, PCI, Storage, Displays, Webcams) get a second-level split; singleton domains (CPU, Memory, Battery) just use an <code>AdwPreferencesPage</code>. This avoids the deep nesting Big Hardware Info has.</li>
+    <li><strong>Driver group is the differentiator.</strong> Every device-detail page has an <em>Identity / Driver / Connection</em> structure. The Driver group surfaces kernel module + firmware version + bound-since timestamp — the data support engineers ask for.</li>
+    <li><strong>Counters in the sidebar</strong> (USB <code>5</code>, Storage <code>3</code>) tell you scope before clicking. Cheap to compute, useful at a glance.</li>
+    <li><strong>Live data is opt-in.</strong> Only Sensors, Battery and Network throughput poll; everything else is a one-shot snapshot with manual Refresh. Keeps idle CPU near zero.</li>
+    <li><strong>Sparklines, not full charts.</strong> 60-second strip is enough for a profiler. Anyone wanting deeper monitoring opens GNOME Usage / Mission Center.</li>
+    <li><strong>Refresh button always visible</strong> in the header bar (right). It re-snapshots the current page only — not the whole system.</li>
+    <li><strong>Future interactive mode.</strong> Action affordances would slot in as a contextual menu on the master row and an inline button row at the top of the detail panel. Today both are absent — the <code>DeviceActions</code> trait returns an empty <code>Vec</code>.</li>
+  </ul>
+</div>
+
+</div>
+</body>
+</html>

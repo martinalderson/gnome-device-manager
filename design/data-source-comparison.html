@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hardware data sources on Linux — three approaches compared</title>
+<style>
+  :root {
+    --bg: #fafafa;
+    --surface: #ffffff;
+    --surface-alt: #f3f3f3;
+    --border: rgba(0,0,0,0.08);
+    --border-strong: rgba(0,0,0,0.14);
+    --text: #1d1d1f;
+    --text-muted: #6b6b70;
+    --accent: #3584e4;
+    --accent-soft: #e5f0fb;
+    --good: #2ec27e;
+    --good-soft: #e7f6ee;
+    --mixed: #e5a50a;
+    --mixed-soft: #fbf2dc;
+    --poor: #e01b24;
+    --poor-soft: #fbe2e3;
+    --mono: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', ui-monospace, monospace;
+    --sans: -apple-system, 'Inter', 'Cantarell', 'Segoe UI', system-ui, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1c1c1c;
+      --surface: #242424;
+      --surface-alt: #2d2d2d;
+      --border: rgba(255,255,255,0.08);
+      --border-strong: rgba(255,255,255,0.14);
+      --text: #f5f5f7;
+      --text-muted: #a0a0a6;
+      --accent: #62a0ea;
+      --accent-soft: rgba(98,160,234,0.14);
+      --good-soft: rgba(46,194,126,0.14);
+      --mixed-soft: rgba(229,165,10,0.18);
+      --poor-soft: rgba(224,27,36,0.18);
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 56px 32px 96px; }
+  header { margin-bottom: 56px; }
+  .eyebrow {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: 4px 10px;
+    border-radius: 999px;
+    margin-bottom: 16px;
+  }
+  h1 {
+    font-size: 38px;
+    line-height: 1.15;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin: 0 0 12px;
+  }
+  .subtitle {
+    font-size: 18px;
+    color: var(--text-muted);
+    max-width: 760px;
+    margin: 0;
+  }
+  h2 {
+    font-size: 26px;
+    font-weight: 650;
+    letter-spacing: -0.015em;
+    margin: 56px 0 20px;
+  }
+  h3 {
+    font-size: 18px;
+    font-weight: 600;
+    margin: 0 0 8px;
+  }
+  p { margin: 0 0 14px; }
+  code, kbd {
+    font-family: var(--mono);
+    font-size: 0.88em;
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 1px 6px;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  .approach-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+  }
+  @media (max-width: 960px) {
+    .approach-grid { grid-template-columns: 1fr; }
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 22px 22px 18px;
+    position: relative;
+  }
+  .card.recommended {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+  .badge {
+    position: absolute;
+    top: -10px;
+    right: 16px;
+    background: var(--accent);
+    color: white;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+  .card .label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+  }
+  .card h3 { font-size: 17px; margin-bottom: 12px; }
+  .card p { font-size: 14.5px; color: var(--text); }
+  .card ul {
+    margin: 0;
+    padding-left: 18px;
+    font-size: 14px;
+    color: var(--text-muted);
+  }
+  .card ul li { margin: 4px 0; }
+  .card .stack {
+    font-family: var(--mono);
+    font-size: 12.5px;
+    color: var(--text-muted);
+    background: var(--surface-alt);
+    border-radius: 6px;
+    padding: 8px 10px;
+    margin: 10px 0;
+    word-break: break-word;
+  }
+  .pros, .cons { font-size: 13.5px; }
+  .pros strong { color: var(--good); }
+  .cons strong { color: var(--poor); }
+
+  table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  th, td {
+    text-align: left;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  th {
+    background: var(--surface-alt);
+    font-weight: 600;
+    font-size: 13px;
+    color: var(--text-muted);
+    letter-spacing: 0.02em;
+  }
+  tr:last-child td { border-bottom: none; }
+  tbody th {
+    background: var(--surface);
+    color: var(--text);
+    font-weight: 600;
+    width: 200px;
+  }
+  .pill {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 4px;
+  }
+  .pill.good { background: var(--good-soft); color: var(--good); }
+  .pill.mixed { background: var(--mixed-soft); color: var(--mixed); }
+  .pill.poor { background: var(--poor-soft); color: var(--poor); }
+  .cell-note { display: block; color: var(--text-muted); font-size: 13px; line-height: 1.4; }
+
+  .matrix th { font-size: 12px; }
+  .matrix td { font-size: 13px; padding: 10px 12px; }
+  .matrix tbody th { width: 180px; font-size: 13px; }
+  .matrix .yes { color: var(--good); font-weight: 600; }
+  .matrix .partial { color: var(--mixed); font-weight: 600; }
+  .matrix .no { color: var(--poor); font-weight: 600; }
+  .matrix small { color: var(--text-muted); display: block; font-weight: 400; margin-top: 2px; font-size: 12px; }
+
+  .reco {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    border-radius: 12px;
+    padding: 24px 28px;
+    margin-top: 20px;
+  }
+  .reco h3 { font-size: 20px; margin-bottom: 10px; color: var(--accent); }
+  .reco ol { margin: 12px 0 0; padding-left: 20px; }
+  .reco ol li { margin: 8px 0; }
+  .reco .flatpak {
+    margin-top: 18px;
+    background: var(--surface-alt);
+    border-radius: 8px;
+    padding: 14px 16px;
+    font-family: var(--mono);
+    font-size: 12.5px;
+    color: var(--text-muted);
+    white-space: pre-wrap;
+  }
+  .risks ul {
+    margin: 0;
+    padding-left: 18px;
+  }
+  .risks li {
+    margin: 8px 0;
+    font-size: 14.5px;
+  }
+  .risks li strong { color: var(--text); }
+
+  footer {
+    margin-top: 80px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <span class="eyebrow">Design exploration · GNOME Device Manager</span>
+  <h1>Where do we get the data from?</h1>
+  <p class="subtitle">A focused comparison of three ways to enumerate hardware on Linux from a Rust + GTK4 + libadwaita app. Driver and firmware info is a hard requirement.</p>
+</header>
+
+<h2>The three approaches</h2>
+
+<div class="approach-grid">
+
+  <article class="card">
+    <div class="label">Approach A</div>
+    <h3>Native libraries first</h3>
+    <p>Talk straight to the system services that already enumerate hardware: udev for the device tree, plus per-domain DBus services for state and live updates.</p>
+    <div class="stack">zbus 4.x · udev / gudev-rs · upower_dbus · nm · bluer · sensors · pciid-parser · fwupd</div>
+    <p class="pros"><strong>Strengths.</strong> Stable APIs, structured data, hot-plug signals, 20–80 ms cold start, no parsing fragility, Flatpak-friendly.</p>
+    <p class="cons"><strong>Watch-outs.</strong> ~10 different APIs to glue together; sensors and EDID have rough edges; SMART still needs <code>smartctl</code> or root.</p>
+  </article>
+
+  <article class="card">
+    <div class="label">Approach B</div>
+    <h3>Shell out to inxi</h3>
+    <p>Spawn <code>inxi -Fxxx -v8 --output json</code> and parse the result. Big Hardware Info's model — one command, broad coverage.</p>
+    <div class="stack">std::process::Command + serde_json · plus per-section CLI fallbacks (lspci, lsusb, v4l2-ctl, lpstat, dmidecode…)</div>
+    <p class="pros"><strong>Strengths.</strong> Lowest engineering effort to prototype, broad coverage out of the box.</p>
+    <p class="cons"><strong>Watch-outs.</strong> 2–10 s cold start, schema drift across inxi versions, ships Perl + inxi + helpers (~30 MB) inside Flatpak, no hot-plug story.</p>
+  </article>
+
+  <article class="card recommended">
+    <span class="badge">Recommended</span>
+    <div class="label">Approach C</div>
+    <h3>fwupd-centric hybrid</h3>
+    <p>Use fwupd's <code>GetDevices</code> as the device backbone (every firmware-bearing device with vendor, model, FW version, driver/plugin, GUIDs, parent/child). Supplement with libgudev + domain DBus services for the rest.</p>
+    <div class="stack">zbus + org.freedesktop.fwupd · gudev-rs · UPower · UDisks2 · BlueZ (bluer) · NetworkManager · libsensors</div>
+    <p class="pros"><strong>Strengths.</strong> Best-in-class driver/firmware data out of the box, hot-plug signals, ~30 ms cold start, no Perl in the sandbox.</p>
+    <p class="cons"><strong>Watch-outs.</strong> fwupd biased toward updatable devices — needs supplements for sensors, audio, webcams, printers. Two unavoidable shell-outs: <code>smartctl --json</code> and <code>vulkaninfo --json</code>.</p>
+  </article>
+
+</div>
+
+<h2>Side-by-side comparison</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th style="width: 200px">Criterion</th>
+      <th>A · Native libs</th>
+      <th>B · inxi shell-out</th>
+      <th>C · fwupd hybrid</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>Coverage (13 domains)</th>
+      <td><span class="pill good">Good</span><span class="cell-note">~12/13 native; SMART needs smartctl.</span></td>
+      <td><span class="pill good">Good</span><span class="cell-note">All 13, but partition + printer detail thin.</span></td>
+      <td><span class="pill good">Good</span><span class="cell-note">All 13 via supplementation; pure fwupd ~7/13.</span></td>
+    </tr>
+    <tr>
+      <th>Driver &amp; firmware info</th>
+      <td><span class="pill good">Good</span><span class="cell-note"><code>DRIVER=</code> in udev uevent + fwupd for FW.</span></td>
+      <td><span class="pill mixed">Mixed</span><span class="cell-note">Driver as a string field; firmware patchy.</span></td>
+      <td><span class="pill good">Good</span><span class="cell-note">fwupd's whole purpose — <code>Plugin</code>, <code>VersionFirmware</code>, <code>UpdateState</code> per device.</span></td>
+    </tr>
+    <tr>
+      <th>Rust ecosystem</th>
+      <td><span class="pill good">Good</span><span class="cell-note">zbus, udev, bluer, nm, sensors all maintained.</span></td>
+      <td><span class="pill poor">Poor</span><span class="cell-note">Just <code>std::process::Command</code> + bespoke JSON parsing.</span></td>
+      <td><span class="pill good">Good</span><span class="cell-note">zbus-generated bindings; reuses A's crates.</span></td>
+    </tr>
+    <tr>
+      <th>Cold-start performance</th>
+      <td><span class="pill good">Good</span><span class="cell-note">20–80 ms (DBus + sysfs walk).</span></td>
+      <td><span class="pill poor">Poor</span><span class="cell-note">2–10 s; fork/exec of Perl + nested CLIs.</span></td>
+      <td><span class="pill good">Good</span><span class="cell-note">~30 ms <code>GetDevices</code> + supplements.</span></td>
+    </tr>
+    <tr>
+      <th>Flatpak compatibility</th>
+      <td><span class="pill good">Good</span><span class="cell-note">DBus via <code>--system-talk-name</code> + <code>--filesystem=/sys:ro</code>.</span></td>
+      <td><span class="pill mixed">Mixed</span><span class="cell-note">Must bundle inxi + Perl + helpers (~30 MB).</span></td>
+      <td><span class="pill good">Good</span><span class="cell-note">Adds <code>--system-talk-name=org.freedesktop.fwupd</code>.</span></td>
+    </tr>
+    <tr>
+      <th>Privilege requirements</th>
+      <td><span class="pill mixed">Mixed</span><span class="cell-note">SMART, full DMI/SMBIOS, RAM SPD need root.</span></td>
+      <td><span class="pill mixed">Mixed</span><span class="cell-note">Same, plus pkexec wrapper to run inxi as root.</span></td>
+      <td><span class="pill mixed">Mixed</span><span class="cell-note">fwupd is unprivileged; SMART/SPD still gated.</span></td>
+    </tr>
+    <tr>
+      <th>Maintenance &amp; fragility</th>
+      <td><span class="pill good">Good</span><span class="cell-note">DBus + udev key names stable for decades.</span></td>
+      <td><span class="pill poor">Poor</span><span class="cell-note">inxi JSON schema changed at 3.3.x; needs 1300+ lines of parsing in reference impl.</span></td>
+      <td><span class="pill good">Good</span><span class="cell-note">fwupd interface stable since 1.0.</span></td>
+    </tr>
+    <tr>
+      <th>Live-update suitability</th>
+      <td><span class="pill good">Good</span><span class="cell-note">UPower <code>PropertiesChanged</code>, udev monitor, cheap sensor polling.</span></td>
+      <td><span class="pill poor">Poor</span><span class="cell-note">Must re-fork inxi each refresh.</span></td>
+      <td><span class="pill good">Good</span><span class="cell-note">fwupd <code>DeviceChanged</code>/<code>Added</code>/<code>Removed</code> signals.</span></td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>Coverage matrix · 13 device domains × 3 approaches</h2>
+
+<table class="matrix">
+  <thead>
+    <tr>
+      <th style="width: 180px">Domain</th>
+      <th>A · Native</th>
+      <th>B · inxi</th>
+      <th>C · fwupd hybrid</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><th>CPU</th>
+      <td><span class="yes">Native</span><small><code>/proc/cpuinfo</code>, <code>/sys/devices/system/cpu</code></small></td>
+      <td><span class="yes">Native</span><small><code>-Cxxx -f</code></small></td>
+      <td><span class="yes">Native + microcode</span><small>cpuinfo + fwupd microcode</small></td>
+    </tr>
+    <tr><th>GPU</th>
+      <td><span class="yes">Native</span><small>gudev <code>drm</code> + shell <code>glxinfo</code>/<code>vulkaninfo</code></small></td>
+      <td><span class="yes">Native</span><small><code>-Gxxx</code></small></td>
+      <td><span class="yes">Native</span><small>fwupd + udev driver name</small></td>
+    </tr>
+    <tr><th>RAM</th>
+      <td><span class="partial">Root needed</span><small><code>dmidecode --type 17</code> or i2c SPD</small></td>
+      <td><span class="partial">Root needed</span><small><code>-mxxx</code> with sudo</small></td>
+      <td><span class="partial">Partial</span><small>fwupd DIMM GUIDs + dmidecode</small></td>
+    </tr>
+    <tr><th>Storage + SMART</th>
+      <td><span class="partial">Hybrid</span><small>UDisks2 + <code>smartctl --json</code></small></td>
+      <td><span class="yes">Native</span><small>uses smartctl underneath</small></td>
+      <td><span class="partial">Hybrid</span><small>fwupd NVMe FW + UDisks2/smartctl</small></td>
+    </tr>
+    <tr><th>USB</th>
+      <td><span class="yes">Native</span><small>gudev <code>usb</code> + <code>usb-ids</code></small></td>
+      <td><span class="yes">Native</span><small><code>-Jxxx</code> via lsusb</small></td>
+      <td><span class="partial">Partial</span><small>fwupd only firmware-known devices</small></td>
+    </tr>
+    <tr><th>PCI</th>
+      <td><span class="yes">Native</span><small>gudev <code>pci</code> + <code>pciid-parser</code></small></td>
+      <td><span class="yes">Native</span><small>lspci</small></td>
+      <td><span class="partial">Partial</span><small>fwupd partial; full list via udev</small></td>
+    </tr>
+    <tr><th>Displays / EDID</th>
+      <td><span class="yes">Native</span><small><code>/sys/class/drm/card*/edid</code></small></td>
+      <td><span class="yes">Native</span><small>parses EDID via <code>-Gxxx</code></small></td>
+      <td><span class="partial">Partial</span><small>fwupd only DDC-controllable monitors</small></td>
+    </tr>
+    <tr><th>Audio</th>
+      <td><span class="yes">Native</span><small>gudev <code>sound</code> + PipeWire DBus</small></td>
+      <td><span class="yes">Native</span><small><code>-Axxx</code></small></td>
+      <td><span class="no">Needs supplement</span><small>udev + PipeWire; fwupd silent</small></td>
+    </tr>
+    <tr><th>Sensors</th>
+      <td><span class="yes">Native</span><small>libsensors or <code>/sys/class/hwmon</code></small></td>
+      <td><span class="yes">Native</span><small><code>-sxxx</code></small></td>
+      <td><span class="no">Needs supplement</span><small>libsensors; fwupd silent</small></td>
+    </tr>
+    <tr><th>Battery</th>
+      <td><span class="yes">Native</span><small>UPower <code>Device</code></small></td>
+      <td><span class="yes">Native</span><small><code>-Bxxx</code></small></td>
+      <td><span class="yes">Native</span><small>UPower (fwupd shows FW only)</small></td>
+    </tr>
+    <tr><th>Bluetooth</th>
+      <td><span class="yes">Native</span><small>BlueZ via <code>bluer</code></small></td>
+      <td><span class="yes">Native</span><small><code>-Exxx</code></small></td>
+      <td><span class="yes">Native</span><small>BlueZ (fwupd shows HCI FW)</small></td>
+    </tr>
+    <tr><th>Webcams</th>
+      <td><span class="yes">Native</span><small>gudev <code>video4linux</code> + v4l2</small></td>
+      <td><span class="partial">Shell-out</span><small><code>lsusb</code> + <code>v4l2-ctl</code></small></td>
+      <td><span class="no">Needs supplement</span><small>udev v4l2; fwupd silent</small></td>
+    </tr>
+    <tr><th>Printers</th>
+      <td><span class="yes">Native</span><small>CUPS IPP via <code>ipp</code> crate</small></td>
+      <td><span class="partial">Shell-out</span><small><code>lpstat</code></small></td>
+      <td><span class="no">Needs supplement</span><small>CUPS; fwupd silent</small></td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>Recommendation</h2>
+
+<div class="reco">
+  <h3>fwupd-centric hybrid, with libgudev + zbus as the connective tissue</h3>
+  <p>fwupd's <code>GetDevices</code> directly solves the user's <strong>explicit driver and firmware requirement</strong> with one DBus call — every device comes back with <code>Vendor</code>, <code>Name</code>, <code>VersionFirmware</code>, <code>Plugin</code> (≈ driver family), <code>Guid</code>, <code>UpdateState</code>, and parent/child links. Hot-plug signals come free.</p>
+
+  <ol>
+    <li><strong>fwupd as the device backbone</strong> via zbus and <code>org.freedesktop.fwupd</code>.</li>
+    <li><strong>libgudev for the rest of the device tree</strong> — iterate <code>pci</code>, <code>usb</code>, <code>drm</code>, <code>sound</code>, <code>video4linux</code>, <code>hwmon</code>, <code>block</code>, <code>net</code>, <code>input</code> subsystems. Cross-reference fwupd by sysfs path. udev resolves vendor/model names from hwdata for free.</li>
+    <li><strong>Domain DBus services for live state</strong> — UPower (battery), UDisks2 (filesystems + basic SMART), BlueZ via <code>bluer</code>, NetworkManager via <code>nm</code>, PipeWire for audio routing.</li>
+    <li><strong>Two unavoidable shell-outs</strong> — <code>smartctl --json -a /dev/nvmeN</code> (gated behind pkexec, optional), and <code>vulkaninfo --json</code> for Vulkan caps (no DBus alternative).</li>
+    <li><strong>Sensors via libsensors FFI</strong> (<code>sensors</code> crate) — cheaper than re-implementing hwmon traversal and handles chip naming.</li>
+  </ol>
+
+  <p><strong>Why not pure inxi.</strong> Big Hardware Info is the cautionary tale: a 1315-line parser, retry + fallback + per-section-fallback chain, 45-second timeout, "is this stdout actually JSON?" heuristic, and <em>still</em> needs <code>pci_collector</code>, <code>usb_collector</code>, <code>webcam_collector</code>, <code>system_collector</code> calling lspci, lsusb, v4l2-ctl, lpstat, efibootmgr, mhwd, rfkill. You inherit all that fragility and ship a Perl runtime to Flatpak users. inxi is great as a CLI report tool; it is not a fit for a long-running GTK app with live updates.</p>
+
+  <p><strong>Why not pure native.</strong> You'd duplicate the work fwupd already does for firmware and vendor normalisation, and miss its hot-plug signals for that subset.</p>
+
+  <div class="flatpak"># Flatpak finish-args (essentials)
+--socket=system-bus
+--system-talk-name=org.freedesktop.UPower
+--system-talk-name=org.freedesktop.UDisks2
+--system-talk-name=org.freedesktop.NetworkManager
+--system-talk-name=org.freedesktop.fwupd
+--system-talk-name=org.bluez
+--filesystem=/sys:ro
+--filesystem=/proc:ro
+--filesystem=/run/udev:ro
+--device=all     # v4l2 + DRM nodes</div>
+</div>
+
+<h2 class="risks">Risks &amp; unknowns for the recommended approach</h2>
+<div class="risks">
+  <ul>
+    <li><strong>fwupd plugin-name vs kernel-driver-name mismatch.</strong> fwupd plugin labels (<code>nvme</code>, <code>pci_mei</code>, <code>uefi_capsule</code>) aren't always the kernel driver. <em>Mitigation:</em> join with gudev's <code>DRIVER=</code> by <code>PhysicalId</code> → sysfs path.</li>
+    <li><strong>Flatpak sysfs holes.</strong> <code>/sys/class/dmi/id/product_serial</code> and SPD EEPROMs are root-only even on the host. <em>Mitigation:</em> degrade gracefully; optional pkexec helper binary for those exact reads.</li>
+    <li><strong>UDisks2 SMART surface is shallow.</strong> Only ATA <code>SmartGetAttributes</code>, no NVMe self-test log. <em>Mitigation:</em> keep <code>smartctl --json</code> as the SMART source; use UDisks2 only for partition / mount info.</li>
+    <li><strong>libsensors init cost</strong> (~30 ms one-time). <em>Mitigation:</em> cache the handle across the app lifetime.</li>
+    <li><strong>EDID parsing edge cases.</strong> Some laptop panels expose no EDID via DRM (only via DDC-CI). <em>Mitigation:</em> show "no EDID available" rather than shelling out further.</li>
+    <li><strong>fwupd as runtime dependency.</strong> Universal on GNOME (Fedora/Ubuntu/Arch/Debian default) but minimal/server installs may lack it. <em>Mitigation:</em> soft-detect at startup; fall back to pure gudev mode with a non-blocking banner.</li>
+    <li><strong>Hot-plug storm handling.</strong> udev + fwupd signals can fire dozens of times during a Thunderbolt dock plug. <em>Mitigation:</em> debounce in the GTK layer with a 250 ms coalescing timer before refreshing list models.</li>
+  </ul>
+</div>
+
+<footer>
+  Sources: <a href="https://github.com/biglinux/big-hardware-info">Big Hardware Info</a> (reference impl) ·
+  <a href="https://github.com/fwupd/fwupd">fwupd</a> ·
+  <a href="https://gtk-rs.org/gtk-rs-core/stable/latest/docs/gudev/">gudev-rs</a> ·
+  <a href="https://github.com/dbus2/zbus">zbus</a> ·
+  <a href="https://github.com/bluez/bluer">bluer</a>.
+  Generated for the GNOME Device Manager design exploration.
+</footer>
+
+</div>
+</body>
+</html>

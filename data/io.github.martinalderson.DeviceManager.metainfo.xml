@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.martinalderson.DeviceManager</id>
+  <name>Device Manager</name>
+  <summary>Inspect the hardware in your computer</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+
+  <description>
+    <p>
+      Device Manager is a hardware profiler for the GNOME desktop. It collects
+      detailed information about your computer's CPU, memory, GPUs, displays,
+      storage, USB and PCI devices, network interfaces, Bluetooth devices, audio
+      cards, sensors, the battery, webcams and printers — and surfaces the
+      kernel driver and firmware version bound to each device.
+    </p>
+    <p>
+      Built on libgudev, UPower, UDisks2, NetworkManager, BlueZ and fwupd, it
+      runs as an unprivileged Flatpak and does not modify the system.
+    </p>
+  </description>
+
+  <launchable type="desktop-id">io.github.martinalderson.DeviceManager.desktop</launchable>
+
+  <url type="homepage">https://github.com/martinalderson/gnome-device-manager</url>
+  <url type="bugtracker">https://github.com/martinalderson/gnome-device-manager/issues</url>
+  <url type="vcs-browser">https://github.com/martinalderson/gnome-device-manager</url>
+
+  <developer id="io.github.martinalderson">
+    <name>Martin Alderson</name>
+  </developer>
+
+  <content_rating type="oars-1.1" />
+
+  <categories>
+    <category>System</category>
+    <category>HardwareSettings</category>
+    <category>Utility</category>
+  </categories>
+
+  <keywords>
+    <keyword>hardware</keyword>
+    <keyword>device</keyword>
+    <keyword>driver</keyword>
+    <keyword>firmware</keyword>
+    <keyword>system</keyword>
+    <keyword>profiler</keyword>
+    <keyword>diagnostics</keyword>
+  </keywords>
+
+  <branding>
+    <color type="primary" scheme_preference="light">#cfe1f5</color>
+    <color type="primary" scheme_preference="dark">#1a3354</color>
+  </branding>
+
+  <recommends>
+    <display_length compare="ge">600</display_length>
+    <internet>offline-only</internet>
+  </recommends>
+
+  <supports>
+    <control>pointing</control>
+    <control>keyboard</control>
+    <control>touch</control>
+  </supports>
+
+  <releases>
+    <release version="0.1.0" date="2026-05-17">
+      <description>
+        <p>Initial release.</p>
+        <ul>
+          <li>14 hardware-domain pages with master/detail and single-device layouts</li>
+          <li>Kernel driver info exposed on every device</li>
+          <li>Optional firmware cross-reference via fwupd</li>
+          <li>Refresh-per-page from the headerbar</li>
+        </ul>
+      </description>
+    </release>
+  </releases>
+</component>
