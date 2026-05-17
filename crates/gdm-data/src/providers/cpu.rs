@@ -274,6 +274,9 @@ fn enumerate_blocking() -> Result<Vec<Device>, Error> {
             bound_since: None,
         }),
         firmware: None,
+        module_info: None,
+        resources: None,
+        power: None,
         physical_path: Some("/sys/devices/system/cpu".to_string()),
         property_groups: groups,
     }])

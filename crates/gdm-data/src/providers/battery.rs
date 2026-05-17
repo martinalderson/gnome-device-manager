@@ -294,6 +294,9 @@ async fn read_device(
         vendor: if vendor.is_empty() { None } else { Some(vendor) },
         driver: None,
         firmware: None,
+        module_info: None,
+        resources: None,
+        power: None,
         physical_path: if native_path.is_empty() {
             None
         } else {

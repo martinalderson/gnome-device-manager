@@ -93,6 +93,9 @@ fn map_card(d: &udev::Device, sysname: &str) -> Device {
             bound_since: None,
         }),
         firmware: None,
+        module_info: None,
+        resources: None,
+        power: None,
         physical_path: parent.map(|p| p.syspath().to_string_lossy().into_owned()),
         property_groups: vec![PropertyGroup {
             title: "Identity".into(),

@@ -103,6 +103,9 @@ fn enumerate_blocking() -> Result<Vec<Device>, Error> {
             vendor: None,
             driver: None,
             firmware: None,
+            module_info: None,
+            resources: None,
+            power: None,
             physical_path: Some(path.to_string_lossy().into_owned()),
             property_groups: vec![PropertyGroup {
                 title: "Readings".into(),

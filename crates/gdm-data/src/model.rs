@@ -87,6 +87,72 @@ pub struct FirmwareInfo {
     pub update_available: bool,
 }
 
+/// Detailed information about the kernel module bound to a device, derived
+/// from `modinfo <name>` and `/sys/module/<name>/`.
+#[derive(Debug, Clone, Default)]
+pub struct ModuleInfo {
+    /// Absolute path to the .ko[.{xz,zst,gz}] file.
+    pub filename: Option<String>,
+    pub license: Option<String>,
+    pub description: Option<String>,
+    pub authors: Vec<String>,
+    /// `intree: Y` — module ships as part of the kernel source tree.
+    pub in_tree: bool,
+    /// Display name of the signing key (e.g. "Fedora kernel signing key").
+    pub signer: Option<String>,
+    /// Hex key id.
+    pub sig_key: Option<String>,
+    /// Other modules this one needs loaded first.
+    pub depends: Vec<String>,
+    /// Other modules currently using this one (from sysfs `holders/`).
+    pub used_by: Vec<String>,
+    pub parameters: Vec<ModuleParameter>,
+    /// Firmware blobs the module declares it requires (e.g. amdgpu/*.bin).
+    pub required_firmware: Vec<String>,
+}
+
+#[derive(Debug, Clone)]
+pub struct ModuleParameter {
+    pub name: String,
+    /// Current runtime value if it's a readable file under
+    /// `/sys/module/<name>/parameters/`.
+    pub value: Option<String>,
+}
+
+/// PCI-style resources a device occupies (IRQ + base address regions).
+#[derive(Debug, Clone, Default)]
+pub struct DeviceResources {
+    pub irq: Option<u32>,
+    pub memory: Vec<MemoryRegion>,
+    pub io_ports: Vec<IoRegion>,
+}
+
+#[derive(Debug, Clone)]
+pub struct MemoryRegion {
+    pub bar: usize,
+    pub start: u64,
+    pub size: u64,
+    pub prefetchable: bool,
+}
+
+#[derive(Debug, Clone)]
+pub struct IoRegion {
+    pub bar: usize,
+    pub start: u64,
+    pub size: u64,
+}
+
+/// Runtime power-management state read from `/sys/.../power/`.
+#[derive(Debug, Clone, Default)]
+pub struct PowerInfo {
+    /// "active" / "suspended" / "suspending" / "resuming".
+    pub runtime_status: Option<String>,
+    /// "auto" (kernel may suspend) or "on" (forced active).
+    pub control: Option<String>,
+    pub active_time_ms: Option<u64>,
+    pub suspended_time_ms: Option<u64>,
+}
+
 /// One device, presented to the UI.
 #[derive(Debug, Clone)]
 pub struct Device {
@@ -100,6 +166,12 @@ pub struct Device {
     pub vendor: Option<String>,
     pub driver: Option<DriverInfo>,
     pub firmware: Option<FirmwareInfo>,
+    /// Enriched after enumeration by `services::modinfo::ModInfoService`.
+    pub module_info: Option<ModuleInfo>,
+    /// Enriched after enumeration by `services::sysfs::enrich` (PCI devices).
+    pub resources: Option<DeviceResources>,
+    /// Enriched after enumeration by `services::sysfs::enrich`.
+    pub power: Option<PowerInfo>,
     /// Sysfs path or equivalent — used to cross-reference with fwupd.
     pub physical_path: Option<String>,
     /// Provider-defined groups rendered as AdwPreferencesGroup blocks.

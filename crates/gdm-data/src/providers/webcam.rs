@@ -87,6 +87,9 @@ fn enumerate_blocking() -> Result<Vec<Device>, Error> {
                 bound_since: None,
             }),
             firmware: None,
+            module_info: None,
+            resources: None,
+            power: None,
             physical_path: Some(d.syspath().to_string_lossy().into_owned()),
             property_groups: vec![PropertyGroup {
                 title: "Identity".into(),

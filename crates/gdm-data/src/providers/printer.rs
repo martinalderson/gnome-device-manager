@@ -117,6 +117,9 @@ fn build_device(name: &str, enabled: bool, status_line: &str, details: &[String]
         vendor: None,
         driver: None,
         firmware: None,
+        module_info: None,
+        resources: None,
+        power: None,
         physical_path: None,
         property_groups: vec![PropertyGroup {
             title: "Printer".into(),

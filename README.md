@@ -93,11 +93,18 @@ shared Driver / Firmware card on every device-detail page.
 
 ## Status
 
-This is v0.1. Working today:
+Working today (v0.2):
 
 - All 15 sidebar sections (Overview + 14 device domains) implemented end-to-end
 - Refresh button per page
 - Overview with system summary + 4 highlight cards
+- **Rich driver info** per device, in the spirit of Windows Device Manager:
+  - kernel module + version + license + description + author
+  - module file path, dependencies, modules using it, signer + signing key
+  - module parameters (current runtime values from `/sys/module/.../parameters/`)
+  - required firmware blobs declared by the driver (collapsed expander for long lists)
+  - **PCI resources**: IRQ + memory BARs + I/O port ranges
+  - **Power management**: runtime status, time active vs suspended
 - Light + dark themes
 - Native window via `cargo run` on the host
 
@@ -107,6 +114,7 @@ Deferred / planned:
 - v4l2 capability enumeration for webcams
 - Live sensors view with sparklines and 1-second polling
 - SMART for storage drives (`smartctl --json` shell-out)
+- Editable module parameters (writing to `/sys/module/.../parameters/<x>` needs root + polkit)
 - Interactive device-manager mode (disable/eject/rebind) — the `gdm-actions`
   trait is the slot for this; v1 ships `NoopActions`
 

@@ -180,6 +180,9 @@ fn map_drive(path: &ObjectPath<'_>, props: &HashMap<String, OwnedValue>) -> Devi
             vendor: None,
             update_available: false,
         }),
+        module_info: None,
+        resources: None,
+        power: None,
         physical_path: Some(path.to_string()),
         property_groups: groups,
     }

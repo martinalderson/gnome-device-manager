@@ -10,7 +10,10 @@ use std::cell::RefCell;
 use std::rc::Rc;
 
 use adw::prelude::*;
-use gdm_data::{services::FwupdService, Device, DeviceProvider};
+use gdm_data::{
+    services::{sysfs, FwupdService, ModInfoService},
+    Device, DeviceProvider,
+};
 use gtk::glib;
 
 use super::render;
@@ -97,6 +100,8 @@ where
             if let Some(fw) = FwupdService::try_connect().await {
                 fw.annotate(&mut devs);
             }
+            ModInfoService::new().annotate(&mut devs);
+            sysfs::enrich(&mut devs);
             Ok::<_, gdm_data::Error>(devs)
         });
         match join.await {

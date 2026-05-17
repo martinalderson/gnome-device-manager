@@ -145,6 +145,9 @@ fn enumerate_blocking() -> Result<Vec<Device>, Error> {
         vendor: None,
         driver: None,
         firmware: None,
+        module_info: None,
+        resources: None,
+        power: None,
         physical_path: Some("/proc/meminfo".to_string()),
         property_groups: groups,
     }])

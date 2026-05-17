@@ -271,6 +271,9 @@ async fn read_device(
             })
         },
         firmware: None,
+        module_info: None,
+        resources: None,
+        power: None,
         physical_path: None,
         property_groups: groups,
     }))

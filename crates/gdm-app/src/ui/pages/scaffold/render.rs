@@ -43,11 +43,8 @@ pub fn build_device_page(device: &Device) -> gtk::Widget {
         page.add(&prefs_group);
     }
 
-    if device.driver.is_some() || device.firmware.is_some() {
-        page.add(&driver_card::build(
-            device.driver.as_ref(),
-            device.firmware.as_ref(),
-        ));
+    for group in driver_card::build_groups(device) {
+        page.add(&group);
     }
 
     page.upcast()

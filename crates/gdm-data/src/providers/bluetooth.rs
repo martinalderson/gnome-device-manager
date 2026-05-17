@@ -134,6 +134,9 @@ fn adapter_to_device(path: &ObjectPath<'_>, props: &HashMap<String, OwnedValue>)
         vendor: None,
         driver: None,
         firmware: None,
+        module_info: None,
+        resources: None,
+        power: None,
         physical_path: Some(path.to_string()),
         property_groups: groups,
     }
@@ -218,6 +221,9 @@ fn device_to_device(path: &ObjectPath<'_>, props: &HashMap<String, OwnedValue>) 
         vendor: None,
         driver: None,
         firmware: None,
+        module_info: None,
+        resources: None,
+        power: None,
         physical_path: Some(path.to_string()),
         property_groups: vec![PropertyGroup {
             title: "Identity".into(),

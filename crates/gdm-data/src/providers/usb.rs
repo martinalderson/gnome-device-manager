@@ -186,6 +186,9 @@ fn map_device(d: &udev::Device) -> Device {
         vendor: vendor_name,
         driver,
         firmware: None,
+        module_info: None,
+        resources: None,
+        power: None,
         physical_path: Some(syspath.to_string_lossy().into_owned()),
         property_groups: groups,
     }

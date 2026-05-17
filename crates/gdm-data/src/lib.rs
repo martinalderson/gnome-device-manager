@@ -10,7 +10,8 @@ pub mod services;
 mod snapshot;
 
 pub use model::{
-    Device, DeviceId, DeviceKind, DriverInfo, FirmwareInfo, PillTone, Property, PropertyGroup,
+    Device, DeviceId, DeviceKind, DeviceResources, DriverInfo, FirmwareInfo, IoRegion,
+    MemoryRegion, ModuleInfo, ModuleParameter, PillTone, PowerInfo, Property, PropertyGroup,
     PropertyValue,
 };
 pub use provider::{DeviceProvider, Error, LiveUpdate};
